@@ -4,15 +4,13 @@ import "./App.css";
 // Change this, or set VITE_API_URL in a .env file, to wherever your Express API runs.
 const API = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
-async function req(method, path, body) {
+const req = async (method, path, body) => {
   const res = await fetch(API + path, {
     method,
-    headers: body
-      ? {
-          "Content-Type": "application/json",
-          "x-api-key": import.meta.env.VITE_ADMIN_KEY,
-        }
-      : undefined,
+    headers: {
+      "x-api-key": import.meta.env.VITE_ADMIN_KEY,
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) {
@@ -25,7 +23,7 @@ async function req(method, path, body) {
   }
   const text = await res.text();
   return text ? JSON.parse(text) : null;
-}
+};
 
 // Accepts a bare array or an object wrapping one ({ questions: [...] }, { data: [...] }).
 const asList = (d, key) => (Array.isArray(d) ? d : (d?.[key] ?? d?.data ?? []));
